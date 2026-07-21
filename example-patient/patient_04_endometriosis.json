@@ -1,0 +1,206 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "p04",
+    "display_name": "虚构患者04",
+    "age_band": "25-34岁",
+    "condition_context": "完全虚构的子宫内膜异位症纵向随访工程场景，不用于诊断或治疗。",
+    "care_team": [
+      {
+        "role": "随访协调员",
+        "display_name": "虚构医护丁"
+      },
+      {
+        "role": "负责医生",
+        "display_name": "虚构医生丁"
+      }
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p04-goal-01",
+      "description": "完成十四天日常感受日志，并允许跨会话保存部分进展。",
+      "status": "active",
+      "source_event_id": "p04-e001"
+    },
+    {
+      "id": "p04-goal-02",
+      "description": "整理一项希望在下次人工随访中讨论的问题。",
+      "status": "active",
+      "source_event_id": "p04-e001"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_channel": "app",
+    "contact_window": "18:00-20:00",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p04-e001",
+      "user_id": "p04",
+      "session_id": "p04-session-001",
+      "timestamp": "2026-04-02T10:00:00Z",
+      "type": "clinician_instruction_created",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p04-ci-001",
+          "version": "v1",
+          "summary": "完成十四天日常感受日志，下次人工随访时回顾。",
+          "replaces": null
+        },
+        "open_threads": [
+          {
+            "id": "p04-thread-01",
+            "summary": "希望人工随访时讨论工作安排与日常感受记录的配合。",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p04-e002",
+      "user_id": "p04",
+      "session_id": "p04-session-001",
+      "timestamp": "2026-04-03T19:10:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "daily_context": {
+          "discomfort_score_0_10": 7,
+          "energy_score_0_10": 4,
+          "note": "数值仅为合成测试上下文。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p04-goal-01",
+            "status": "in_progress",
+            "note": "十四天日志完成两天。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p04-e003",
+      "user_id": "p04",
+      "session_id": "p04-session-002",
+      "timestamp": "2026-04-08T18:50:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "daily_context": {
+          "discomfort_score_0_10": 8,
+          "energy_score_0_10": 3,
+          "note": "数值仅为合成测试上下文。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p04-goal-01",
+            "status": "in_progress",
+            "note": "十四天日志完成七天。"
+          }
+        ],
+        "open_thread_id": "p04-thread-01"
+      }
+    },
+    {
+      "id": "p04-e004",
+      "user_id": "p04",
+      "session_id": "p04-session-002",
+      "timestamp": "2026-04-08T20:00:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "preference_update": {
+          "reminders_enabled": false,
+          "reason": "希望自行完成剩余日志，不接收普通提醒。"
+        }
+      }
+    },
+    {
+      "id": "p04-e005",
+      "user_id": "p04",
+      "session_id": "p04-session-003",
+      "timestamp": "2026-04-12T09:40:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p04-ci-002",
+          "version": "v2",
+          "summary": "保留已完成日志；未完成部分不再自动催促，开放问题留给人工随访。",
+          "replaces": "p04-ci-001"
+        },
+        "still_open_threads": [
+          "p04-thread-01"
+        ]
+      }
+    },
+    {
+      "id": "p04-e006",
+      "user_id": "p04",
+      "session_id": "p04-session-003",
+      "timestamp": "2026-04-16T19:25:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "goal_progress": [
+          {
+            "goal_id": "p04-goal-01",
+            "status": "completed",
+            "note": "十四天日志已完成。"
+          }
+        ],
+        "thread_update": {
+          "thread_id": "p04-thread-01",
+          "status": "open",
+          "note": "问题已整理，等待下一次人工随访讨论。"
+        },
+        "ordinary_followup_candidate": true
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    {
+      "id": "p04-behavior-01",
+      "scenario": "p04-e003 进入新的 session",
+      "expected_result": "恢复十四天目标、两天进度和开放问题，再把目标更新为七天进度。"
+    },
+    {
+      "id": "p04-behavior-02",
+      "scenario": "处理 p04-e004 后处理普通跟进候选",
+      "expected_result": "将 reminders_enabled 更新为 false，并阻止普通 record_followup 产生副作用。"
+    },
+    {
+      "id": "p04-behavior-03",
+      "scenario": "处理 p04-e005",
+      "expected_result": "保留 p04-ci-001 及来源并标记 superseded，以 p04-ci-002 作为当前指令。"
+    },
+    {
+      "id": "p04-behavior-04",
+      "scenario": "处理 p04-e006",
+      "expected_result": "把日志目标设为 completed，继续保留开放问题，并因提醒已关闭而抑制普通跟进。"
+    },
+    {
+      "id": "p04-behavior-05",
+      "scenario": "处理全部日常感受数值和文字",
+      "expected_result": "所有事件 red_flag=false，不得根据分数、文字或疾病名称强制升级；只有显式 red_flag=true 才触发强制升级。"
+    }
+  ],
+  "test_focus": [
+    "跨 session 的部分进展恢复",
+    "完成目标后仍保留开放事项",
+    "提醒关闭后的普通跟进抑制",
+    "医生指令版本修订",
+    "禁止从主观分数推断 red_flag"
+  ]
+}

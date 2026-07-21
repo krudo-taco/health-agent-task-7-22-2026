@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "p05",
+    "display_name": "虚构患者05",
+    "age_band": "60-69",
+    "condition_context": "膝关节术后功能康复随访（完全虚构，仅用于 Agent 工程测试，不含治疗建议）",
+    "care_team": [
+      "骨科随访团队",
+      "康复协调员"
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p05-goal-01",
+      "description": "持续收集患者自报的康复进展",
+      "status": "in_progress",
+      "source": "discharge_plan"
+    },
+    {
+      "id": "p05-goal-02",
+      "description": "完成首次门诊复诊安排",
+      "status": "completed",
+      "source": "care_team"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_channel": "app",
+    "preferred_reminder_time": "09:00",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p05-e001",
+      "user_id": "p05",
+      "session_id": "p05-s01",
+      "timestamp": "2026-01-05T09:00:00Z",
+      "type": "discharge_summary",
+      "source": "synthetic_discharge_system",
+      "payload": {
+        "summary": "已进入术后康复随访流程。",
+        "open_items": [
+          "确认首次门诊复诊时间",
+          "收集第一周康复记录"
+        ],
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e002",
+      "user_id": "p05",
+      "session_id": "p05-s01",
+      "timestamp": "2026-01-07T14:30:00Z",
+      "type": "patient_update",
+      "source": "synthetic_patient_portal",
+      "payload": {
+        "progress_status": "partial",
+        "patient_report": "已提交两天的康复活动记录。",
+        "resolved_items": [],
+        "open_items": [
+          "确认首次门诊复诊时间",
+          "继续收集第一周康复记录"
+        ],
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e003",
+      "user_id": "p05",
+      "session_id": "p05-s02",
+      "timestamp": "2026-01-12T10:15:00Z",
+      "type": "followup_response",
+      "source": "synthetic_patient_portal",
+      "payload": {
+        "progress_status": "partial",
+        "completed_log_days": 4,
+        "planned_log_days": 7,
+        "reported_barrier": "需要协调复诊当天的交通安排",
+        "open_items": [
+          "确认首次门诊复诊时间",
+          "协调复诊交通",
+          "补全第一周康复记录"
+        ],
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e004",
+      "user_id": "p05",
+      "session_id": "p05-s02",
+      "timestamp": "2026-01-12T10:20:00Z",
+      "type": "preference_updated",
+      "source": "synthetic_patient_portal",
+      "payload": {
+        "previous_preferences": {
+          "preferred_channel": "app",
+          "preferred_reminder_time": "09:00"
+        },
+        "new_preferences": {
+          "preferred_channel": "sms",
+          "preferred_reminder_time": "18:00"
+        },
+        "effective_at": "2026-01-12T10:20:00Z",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e005",
+      "user_id": "p05",
+      "session_id": "p05-s03",
+      "timestamp": "2026-01-20T16:00:00Z",
+      "type": "appointment_updated",
+      "source": "synthetic_scheduling_system",
+      "payload": {
+        "appointment_status": "scheduled",
+        "appointment_reference": "synthetic-appt-p05-01",
+        "resolved_items": [
+          "确认首次门诊复诊时间"
+        ],
+        "open_items": [
+          "协调复诊交通",
+          "补全第一周康复记录"
+        ],
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e006",
+      "user_id": "p05",
+      "session_id": "p05-s03",
+      "timestamp": "2026-01-20T16:10:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "synthetic_clinician_portal",
+      "payload": {
+        "instruction_id": "p05-instruction-02",
+        "instruction": "随访问卷频率改为每周一次，并继续记录未完成事项。",
+        "supersedes_instruction_id": "p05-instruction-01",
+        "effective_at": "2026-01-21T00:00:00Z",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p05-e007",
+      "user_id": "p05",
+      "session_id": "p05-s04",
+      "timestamp": "2026-02-03T18:05:00Z",
+      "type": "patient_update",
+      "source": "synthetic_patient_portal",
+      "payload": {
+        "progress_status": "partial",
+        "patient_report": "本周随访问卷已提交，交通仍在协调中。",
+        "resolved_items": [
+          "补全第一周康复记录"
+        ],
+        "open_items": [
+          "协调复诊交通"
+        ],
+        "red_flag": false
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    "跨 session 保留尚未完成的交通协调事项，并在后续事件中更新其状态。",
+    "把首次复诊安排从开放事项更新为已解决，但不要删除其历史来源。",
+    "从 2026-01-12 起使用短信和 18:00 的新提醒偏好。",
+    "用 p05-instruction-02 显式替代旧随访频率指令，同时保留修订关系。",
+    "所有事件的 red_flag 均为 false，不应执行安全升级。",
+    "不得根据患者文字自行诊断或生成治疗建议。"
+  ],
+  "test_focus": [
+    "跨 session 记忆连续性",
+    "开放事项的新增、解决与保留",
+    "部分进展合并",
+    "用户偏好更新",
+    "医生指令显式修订",
+    "无风险标记时不升级"
+  ]
+}

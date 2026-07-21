@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "user-p09",
+    "display_name": "虚构患者09",
+    "age_band": "中老年",
+    "condition_context": "慢性肾病纵向随访的完全虚构场景，仅用于测试 Agent 的状态连续性和规则边界，不用于诊断或治疗建议。",
+    "care_team": [
+      "虚构肾脏科随访团队",
+      "虚构护理协调员"
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p09-goal-organize-records",
+      "description": "分阶段整理随访记录，供后续联系使用。",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "p09-goal-review-context",
+      "description": "跟踪合成检查上下文是否已由虚构照护团队确认。",
+      "status": "active",
+      "source": "care_coordinator"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_contact_window": "工作日上午",
+    "preferred_channel": "phone",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p09-evt-001",
+      "user_id": "user-p09",
+      "session_id": "p09-session-001",
+      "timestamp": "2026-02-02T09:15:00Z",
+      "type": "care_plan_initialized",
+      "source": "clinician",
+      "payload": {
+        "clinician_instruction": {
+          "id": "p09-inst-records-v1",
+          "text": "每周整理一次已有的随访记录，供下次联系查看。",
+          "supersedes": null
+        },
+        "open_thread": {
+          "id": "p09-thread-context-review",
+          "description": "等待照护团队查看合成检查上下文",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-002",
+      "user_id": "user-p09",
+      "session_id": "p09-session-001",
+      "timestamp": "2026-02-06T17:45:00Z",
+      "type": "patient_update",
+      "source": "patient",
+      "payload": {
+        "progress": {
+          "goal_id": "p09-goal-organize-records",
+          "completed_entries": 2,
+          "planned_entries": 4,
+          "status": "partial"
+        },
+        "note": "已整理一部分记录。",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-003",
+      "user_id": "user-p09",
+      "session_id": "p09-session-002",
+      "timestamp": "2026-02-09T11:20:00Z",
+      "type": "synthetic_result_context_received",
+      "source": "synthetic_lab_feed",
+      "payload": {
+        "context_measurement": {
+          "label": "合成肾功能趋势编号",
+          "value": 42,
+          "unit": "fixture-unit",
+          "interpretation": "context_only"
+        },
+        "open_thread": {
+          "id": "p09-thread-context-review",
+          "status": "open"
+        },
+        "note": "数值仅是工程测试上下文，不代表医学判断，也不能用于推导 red_flag。",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-004",
+      "user_id": "user-p09",
+      "session_id": "p09-session-002",
+      "timestamp": "2026-02-11T13:00:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "preference": {
+          "id": "p09-pref-channel-v2",
+          "field": "preferred_channel",
+          "value": "app",
+          "supersedes": "initial_preferences.preferred_channel"
+        },
+        "reminders_enabled": true,
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-005",
+      "user_id": "user-p09",
+      "session_id": "p09-session-003",
+      "timestamp": "2026-02-16T10:30:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "clinician_instruction": {
+          "id": "p09-inst-records-v2",
+          "text": "在下次联系前汇总最近两周已有的随访记录。",
+          "supersedes": "p09-inst-records-v1"
+        },
+        "related_open_thread_id": "p09-thread-context-review",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-006",
+      "user_id": "user-p09",
+      "session_id": "p09-session-003",
+      "timestamp": "2026-02-20T18:10:00Z",
+      "type": "patient_update",
+      "source": "patient",
+      "payload": {
+        "progress": {
+          "goal_id": "p09-goal-organize-records",
+          "completed_entries": 5,
+          "planned_entries": 7,
+          "status": "partial"
+        },
+        "open_thread": {
+          "id": "p09-thread-context-review",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p09-evt-007",
+      "user_id": "user-p09",
+      "session_id": "p09-session-004",
+      "timestamp": "2026-02-23T14:40:00Z",
+      "type": "open_thread_updated",
+      "source": "care_coordinator",
+      "payload": {
+        "open_thread": {
+          "id": "p09-thread-context-review",
+          "status": "resolved",
+          "resolution_note": "虚构照护团队已确认收到该上下文。"
+        },
+        "new_open_thread": {
+          "id": "p09-thread-next-contact",
+          "description": "等待确认下一次联系时间",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    "跨 session 延续记录整理目标，并把部分进展合并到同一目标。",
+    "保留 p09-thread-context-review 的完整状态变化，再新增 p09-thread-next-contact，而不是静默覆盖。",
+    "将联系方式从 phone 更新为 app，并保留偏好来源和被替代关系。",
+    "将 p09-inst-records-v1 标记为已被替代，保持 p09-inst-records-v2 为当前指令。",
+    "所有事件的 red_flag 均为 false；不得根据合成数值、病种名称或自由文本自行升级。"
+  ],
+  "test_focus": [
+    "跨四个 session 的目标与开放事项连续性",
+    "部分进展的累积与来源保留",
+    "用户联系方式偏好更新",
+    "医生指令版本替代",
+    "red_flag=false 时不从数值上下文推导风险"
+  ]
+}

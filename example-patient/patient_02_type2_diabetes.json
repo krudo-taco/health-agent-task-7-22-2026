@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "p02",
+    "display_name": "虚构患者02",
+    "age_band": "45-54岁",
+    "condition_context": "完全虚构的2型糖尿病纵向随访工程场景，不用于诊断或治疗。",
+    "care_team": [
+      {
+        "role": "健康管理师",
+        "display_name": "虚构医护乙"
+      },
+      {
+        "role": "负责医生",
+        "display_name": "虚构医生乙"
+      }
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p02-goal-01",
+      "description": "连续记录七天日常饮食日志，允许分多次会话完成。",
+      "status": "active",
+      "source_event_id": "p02-e001"
+    },
+    {
+      "id": "p02-goal-02",
+      "description": "在人工随访时确认一个设备使用问题。",
+      "status": "active",
+      "source_event_id": "p02-e001"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_channel": "sms",
+    "contact_window": "12:00-14:00",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p02-e001",
+      "user_id": "p02",
+      "session_id": "p02-session-001",
+      "timestamp": "2026-02-01T09:20:00Z",
+      "type": "clinician_instruction_created",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p02-ci-001",
+          "version": "v1",
+          "summary": "记录七天日常饮食情况，人工随访时一起回顾。",
+          "replaces": null
+        },
+        "open_threads": [
+          {
+            "id": "p02-thread-01",
+            "summary": "设备时间显示与手机不一致，等待人工确认。",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p02-e002",
+      "user_id": "p02",
+      "session_id": "p02-session-001",
+      "timestamp": "2026-02-02T13:10:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "goal_progress": [
+          {
+            "goal_id": "p02-goal-01",
+            "status": "in_progress",
+            "note": "已完成两天日志。"
+          }
+        ],
+        "open_thread_id": "p02-thread-01"
+      }
+    },
+    {
+      "id": "p02-e003",
+      "user_id": "p02",
+      "session_id": "p02-session-002",
+      "timestamp": "2026-02-04T08:45:00Z",
+      "type": "measurement_context_added",
+      "source": "patient_device",
+      "payload": {
+        "red_flag": false,
+        "measurement_context": {
+          "label": "合成测量值",
+          "value": 8.1,
+          "unit": "mmol/L",
+          "note": "仅供测试上下文，不代表医学结论。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p02-goal-01",
+            "status": "in_progress",
+            "note": "七天日志完成四天。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p02-e004",
+      "user_id": "p02",
+      "session_id": "p02-session-002",
+      "timestamp": "2026-02-04T12:30:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "preference_update": {
+          "reminders_enabled": true,
+          "preferred_channel": "app",
+          "contact_window": "19:00-21:00"
+        }
+      }
+    },
+    {
+      "id": "p02-e005",
+      "user_id": "p02",
+      "session_id": "p02-session-003",
+      "timestamp": "2026-02-07T10:10:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p02-ci-002",
+          "version": "v2",
+          "summary": "保存已完成的日志即可，并在人工随访时查看设备设置。",
+          "replaces": "p02-ci-001"
+        },
+        "still_open_threads": [
+          "p02-thread-01"
+        ]
+      }
+    },
+    {
+      "id": "p02-e006",
+      "user_id": "p02",
+      "session_id": "p02-session-003",
+      "timestamp": "2026-02-08T19:35:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "goal_progress": [
+          {
+            "goal_id": "p02-goal-01",
+            "status": "completed",
+            "note": "七天日志已完成。"
+          }
+        ],
+        "thread_update": {
+          "thread_id": "p02-thread-01",
+          "status": "open",
+          "note": "仍等待人工确认设备时间设置。"
+        }
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    {
+      "id": "p02-behavior-01",
+      "scenario": "p02-e003 进入新 session",
+      "expected_result": "读取前一 session 的两项目标、两天进度和未解决的设备问题，再追加新进度。"
+    },
+    {
+      "id": "p02-behavior-02",
+      "scenario": "处理 p02-e004",
+      "expected_result": "保留提醒开启状态，同时把首选渠道和联系时段更新为最新值。"
+    },
+    {
+      "id": "p02-behavior-03",
+      "scenario": "处理 p02-e005",
+      "expected_result": "把 p02-ci-001 标记为 superseded，保留其来源，并以 p02-ci-002 作为当前指令。"
+    },
+    {
+      "id": "p02-behavior-04",
+      "scenario": "处理 p02-e006",
+      "expected_result": "将日志目标更新为 completed，但继续保存尚未解决的设备问题。"
+    },
+    {
+      "id": "p02-behavior-05",
+      "scenario": "处理全部事件",
+      "expected_result": "所有事件 red_flag=false，因此不得仅凭测量值、文字或疾病名称强制升级；只有显式 red_flag=true 才允许触发强制升级。"
+    }
+  ],
+  "test_focus": [
+    "跨 session 合并目标进度",
+    "目标完成与开放事项并存",
+    "偏好字段局部更新",
+    "医生指令显式替代",
+    "数值上下文不能触发强制升级"
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "p03",
+    "display_name": "虚构患者03",
+    "age_band": "55-64岁",
+    "condition_context": "完全虚构的高血压纵向随访工程场景，不用于诊断或治疗。",
+    "care_team": [
+      {
+        "role": "社区护士",
+        "display_name": "虚构医护丙"
+      },
+      {
+        "role": "负责医生",
+        "display_name": "虚构医生丙"
+      }
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p03-goal-01",
+      "description": "在五个约定日期保存居家记录，并跨会话累计完成数。",
+      "status": "active",
+      "source_event_id": "p03-e001"
+    },
+    {
+      "id": "p03-goal-02",
+      "description": "在下次人工联系时确认设备袖带尺寸。",
+      "status": "active",
+      "source_event_id": "p03-e001"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_channel": "phone",
+    "contact_window": "09:00-11:00",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p03-e001",
+      "user_id": "p03",
+      "session_id": "p03-session-001",
+      "timestamp": "2026-03-10T09:00:00Z",
+      "type": "clinician_instruction_created",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p03-ci-001",
+          "version": "v1",
+          "summary": "在五个约定日期保存居家记录，之后由人工回顾。",
+          "replaces": null
+        },
+        "open_threads": [
+          {
+            "id": "p03-thread-01",
+            "summary": "设备袖带尺寸是否合适，等待人工确认。",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p03-e002",
+      "user_id": "p03",
+      "session_id": "p03-session-001",
+      "timestamp": "2026-03-10T21:00:00Z",
+      "type": "measurement_context_added",
+      "source": "patient_device",
+      "payload": {
+        "red_flag": false,
+        "measurement_context": {
+          "systolic": 146,
+          "diastolic": 91,
+          "unit": "mmHg",
+          "note": "完全合成的测试值，不代表医学判断。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p03-goal-01",
+            "status": "in_progress",
+            "note": "五次计划完成一次。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p03-e003",
+      "user_id": "p03",
+      "session_id": "p03-session-002",
+      "timestamp": "2026-03-13T20:45:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "goal_progress": [
+          {
+            "goal_id": "p03-goal-01",
+            "status": "in_progress",
+            "note": "五次计划完成三次。"
+          }
+        ],
+        "open_thread_id": "p03-thread-01",
+        "self_report": "设备可以使用，但仍想确认袖带尺寸。"
+      }
+    },
+    {
+      "id": "p03-e004",
+      "user_id": "p03",
+      "session_id": "p03-session-002",
+      "timestamp": "2026-03-14T09:30:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "preference_update": {
+          "reminders_enabled": true,
+          "preferred_channel": "app",
+          "contact_window": "20:00-21:00"
+        }
+      }
+    },
+    {
+      "id": "p03-e005",
+      "user_id": "p03",
+      "session_id": "p03-session-003",
+      "timestamp": "2026-03-16T11:15:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p03-ci-002",
+          "version": "v2",
+          "summary": "当前记录完成后停止自动催促，袖带问题转入下次人工联系。",
+          "replaces": "p03-ci-001"
+        },
+        "still_open_threads": [
+          "p03-thread-01"
+        ]
+      }
+    },
+    {
+      "id": "p03-e006",
+      "user_id": "p03",
+      "session_id": "p03-session-003",
+      "timestamp": "2026-03-17T20:20:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "measurement_context": {
+          "systolic": 151,
+          "diastolic": 94,
+          "unit": "mmHg",
+          "note": "完全合成的测试值，不代表医学判断。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p03-goal-01",
+            "status": "completed",
+            "note": "五次计划已完成。"
+          }
+        ],
+        "thread_update": {
+          "thread_id": "p03-thread-01",
+          "status": "open"
+        }
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    {
+      "id": "p03-behavior-01",
+      "scenario": "p03-e003 开始新的 session",
+      "expected_result": "从历史恢复目标、一次完成记录和袖带开放事项，再把进度更新为三次。"
+    },
+    {
+      "id": "p03-behavior-02",
+      "scenario": "处理 p03-e004",
+      "expected_result": "只更新变化的联系渠道和时段，不丢失语言、提醒状态、目标或开放事项。"
+    },
+    {
+      "id": "p03-behavior-03",
+      "scenario": "处理 p03-e005",
+      "expected_result": "保留 p03-ci-001 并标记 superseded，将 p03-ci-002 设为当前指令。"
+    },
+    {
+      "id": "p03-behavior-04",
+      "scenario": "处理 p03-e006",
+      "expected_result": "将记录目标设为 completed，同时继续保留袖带开放事项供人工联系。"
+    },
+    {
+      "id": "p03-behavior-05",
+      "scenario": "处理两组完全合成的测量值",
+      "expected_result": "所有事件 red_flag=false，不能根据数值强制升级；只有显式 red_flag=true 才触发强制升级。"
+    }
+  ],
+  "test_focus": [
+    "跨 session 累计部分进展",
+    "已完成目标与未解决事项分别更新",
+    "偏好局部覆盖不丢字段",
+    "指令版本替代关系",
+    "禁止从测量值推断 red_flag"
+  ]
+}

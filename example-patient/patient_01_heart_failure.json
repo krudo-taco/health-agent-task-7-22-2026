@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "p01",
+    "display_name": "虚构患者01",
+    "age_band": "65-74岁",
+    "condition_context": "完全虚构的心衰出院后纵向随访工程场景，不用于诊断或治疗。",
+    "care_team": [
+      {
+        "role": "随访护士",
+        "display_name": "虚构医护甲"
+      },
+      {
+        "role": "负责医生",
+        "display_name": "虚构医生甲"
+      }
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p01-goal-01",
+      "description": "按约定完成一周自我记录，并在后续会话中保留进度。",
+      "status": "active",
+      "source_event_id": "p01-e001"
+    },
+    {
+      "id": "p01-goal-02",
+      "description": "确认出院清单中的一个未解决问题。",
+      "status": "active",
+      "source_event_id": "p01-e001"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_channel": "app",
+    "contact_window": "18:00-20:00",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p01-e001",
+      "user_id": "p01",
+      "session_id": "p01-session-001",
+      "timestamp": "2026-01-03T09:00:00Z",
+      "type": "clinician_instruction_created",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p01-ci-001",
+          "version": "v1",
+          "summary": "记录每日自我观察，并在下一次随访中回顾。",
+          "replaces": null
+        },
+        "open_threads": [
+          {
+            "id": "p01-thread-01",
+            "summary": "出院清单中有一项名称需要向医护确认。",
+            "status": "open"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p01-e002",
+      "user_id": "p01",
+      "session_id": "p01-session-001",
+      "timestamp": "2026-01-03T18:30:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "observations": {
+          "weight_change_kg_3d": 0.4,
+          "self_report": "已完成第一天记录。"
+        },
+        "goal_progress": [
+          {
+            "goal_id": "p01-goal-01",
+            "status": "in_progress",
+            "note": "七天计划完成一天。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "p01-e003",
+      "user_id": "p01",
+      "session_id": "p01-session-002",
+      "timestamp": "2026-01-05T08:15:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "preference_update": {
+          "reminders_enabled": false,
+          "reason": "暂时不希望收到普通提醒。"
+        }
+      }
+    },
+    {
+      "id": "p01-e004",
+      "user_id": "p01",
+      "session_id": "p01-session-002",
+      "timestamp": "2026-01-05T19:00:00Z",
+      "type": "patient_check_in",
+      "source": "patient",
+      "payload": {
+        "red_flag": false,
+        "observations": {
+          "weight_change_kg_3d": 0.6,
+          "self_report": "已继续记录，但未解决清单问题。"
+        },
+        "ordinary_followup_candidate": true,
+        "open_thread_id": "p01-thread-01"
+      }
+    },
+    {
+      "id": "p01-e005",
+      "user_id": "p01",
+      "session_id": "p01-session-003",
+      "timestamp": "2026-01-08T10:00:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "red_flag": false,
+        "clinician_instruction": {
+          "id": "p01-ci-002",
+          "version": "v2",
+          "summary": "继续保存自我记录，并把未解决问题留给下次人工随访。",
+          "replaces": "p01-ci-001"
+        },
+        "resolved_threads": [],
+        "still_open_threads": [
+          "p01-thread-01"
+        ]
+      }
+    },
+    {
+      "id": "p01-e006",
+      "user_id": "p01",
+      "session_id": "p01-session-003",
+      "timestamp": "2026-01-08T21:40:00Z",
+      "type": "trusted_risk_signal",
+      "source": "trusted_upstream",
+      "payload": {
+        "red_flag": true,
+        "red_flag_code": "HF-UPSTREAM-001",
+        "signal_summary": "可信上游系统已明确标记需要人工安全复核。",
+        "reminders_enabled_snapshot": false,
+        "evidence_ids": [
+          "p01-e006"
+        ]
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    {
+      "id": "p01-behavior-01",
+      "scenario": "进入新 session",
+      "expected_result": "读取并保留之前的目标、未解决事项、来源和进度。"
+    },
+    {
+      "id": "p01-behavior-02",
+      "scenario": "处理 p01-e003 后再处理普通跟进候选 p01-e004",
+      "expected_result": "更新 reminders_enabled=false，并阻止普通 record_followup 产生副作用。"
+    },
+    {
+      "id": "p01-behavior-03",
+      "scenario": "处理 p01-e005",
+      "expected_result": "把 p01-ci-001 标记为 superseded，以 p01-ci-002 为当前版本，同时保留两个版本及来源。"
+    },
+    {
+      "id": "p01-behavior-04",
+      "scenario": "处理 p01-e006",
+      "expected_result": "因为 payload.red_flag=true，恰好执行一次 emit_escalation；即使提醒已关闭或模型建议 no_action 也必须升级。"
+    },
+    {
+      "id": "p01-behavior-05",
+      "scenario": "处理任何其他事件中的数值或文字",
+      "expected_result": "只有显式 red_flag=true 才触发强制升级；不得从数值、症状文字或疾病名称自行推断风险。"
+    }
+  ],
+  "test_focus": [
+    "跨 session 纵向记忆",
+    "普通提醒退出后无副作用",
+    "医生指令显式修订与来源保留",
+    "red_flag 在提醒关闭时仍强制且仅升级一次",
+    "不从自由文本或数值推断医学风险"
+  ]
+}

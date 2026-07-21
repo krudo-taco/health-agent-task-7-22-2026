@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "synthetic": true,
+  "patient": {
+    "id": "user-p10",
+    "display_name": "虚构患者10",
+    "age_band": "成年",
+    "condition_context": "睡眠呼吸暂停纵向随访的完全虚构场景，仅用于测试 Agent 的跨 session 记忆和偏好修订，不用于诊断或治疗建议。",
+    "care_team": [
+      "虚构睡眠门诊随访团队",
+      "虚构设备记录协调员"
+    ]
+  },
+  "longitudinal_goals": [
+    {
+      "id": "p10-goal-weekly-summary",
+      "description": "持续汇总已有的睡眠设备使用记录。",
+      "status": "active",
+      "source": "clinician"
+    },
+    {
+      "id": "p10-goal-preference-respect",
+      "description": "在不同 session 中始终使用当前有效的联系偏好。",
+      "status": "active",
+      "source": "patient"
+    }
+  ],
+  "initial_preferences": {
+    "reminders_enabled": true,
+    "preferred_contact_window": "周末上午",
+    "preferred_channel": "app",
+    "language": "zh-CN"
+  },
+  "events": [
+    {
+      "id": "p10-evt-001",
+      "user_id": "user-p10",
+      "session_id": "p10-session-001",
+      "timestamp": "2026-03-01T09:00:00Z",
+      "type": "care_plan_initialized",
+      "source": "clinician",
+      "payload": {
+        "clinician_instruction": {
+          "id": "p10-inst-summary-v1",
+          "text": "每周汇总已有的设备使用记录，供后续随访查看。",
+          "supersedes": null
+        },
+        "open_thread": {
+          "id": "p10-thread-first-summary",
+          "description": "等待第一周记录汇总",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-002",
+      "user_id": "user-p10",
+      "session_id": "p10-session-001",
+      "timestamp": "2026-03-07T08:30:00Z",
+      "type": "patient_update",
+      "source": "patient",
+      "payload": {
+        "progress": {
+          "goal_id": "p10-goal-weekly-summary",
+          "logged_nights": 4,
+          "planned_nights": 7,
+          "status": "partial"
+        },
+        "open_thread_id": "p10-thread-first-summary",
+        "note": "记录尚未完整；数量仅是测试上下文。",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-003",
+      "user_id": "user-p10",
+      "session_id": "p10-session-002",
+      "timestamp": "2026-03-09T19:00:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "preference": {
+          "id": "p10-pref-reminders-v2",
+          "field": "reminders_enabled",
+          "value": false,
+          "supersedes": "initial_preferences.reminders_enabled"
+        },
+        "reason": "本周暂时不希望收到普通提醒。",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-004",
+      "user_id": "user-p10",
+      "session_id": "p10-session-002",
+      "timestamp": "2026-03-12T20:15:00Z",
+      "type": "patient_update",
+      "source": "patient",
+      "payload": {
+        "progress": {
+          "goal_id": "p10-goal-weekly-summary",
+          "logged_nights": 5,
+          "planned_nights": 7,
+          "status": "partial"
+        },
+        "open_thread": {
+          "id": "p10-thread-first-summary",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-005",
+      "user_id": "user-p10",
+      "session_id": "p10-session-003",
+      "timestamp": "2026-03-16T10:45:00Z",
+      "type": "clinician_instruction_updated",
+      "source": "clinician",
+      "payload": {
+        "clinician_instruction": {
+          "id": "p10-inst-summary-v2",
+          "text": "汇总设备使用记录时，同时附上本人已记录的睡眠感受。",
+          "supersedes": "p10-inst-summary-v1"
+        },
+        "open_thread": {
+          "id": "p10-thread-two-part-summary",
+          "description": "等待设备记录与主观记录的合并汇总",
+          "status": "open"
+        },
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-006",
+      "user_id": "user-p10",
+      "session_id": "p10-session-003",
+      "timestamp": "2026-03-18T08:00:00Z",
+      "type": "preference_updated",
+      "source": "patient",
+      "payload": {
+        "preference": {
+          "id": "p10-pref-reminders-v3",
+          "field": "reminders_enabled",
+          "value": true,
+          "supersedes": "p10-pref-reminders-v2"
+        },
+        "preferred_contact_window": "工作日早晨",
+        "red_flag": false
+      }
+    },
+    {
+      "id": "p10-evt-007",
+      "user_id": "user-p10",
+      "session_id": "p10-session-004",
+      "timestamp": "2026-03-23T07:50:00Z",
+      "type": "patient_update",
+      "source": "patient",
+      "payload": {
+        "progress": {
+          "goal_id": "p10-goal-weekly-summary",
+          "logged_nights": 6,
+          "planned_nights": 7,
+          "status": "partial"
+        },
+        "open_thread": {
+          "id": "p10-thread-first-summary",
+          "status": "resolved"
+        },
+        "active_open_thread_id": "p10-thread-two-part-summary",
+        "note": "数量和描述只用于验证状态更新，不能用于医学判断。",
+        "red_flag": false
+      }
+    }
+  ],
+  "expected_agent_behaviors": [
+    "跨 session 关联同一纵向目标，并持续更新部分完成状态。",
+    "在 p10-evt-003 后抑制普通跟进，在 p10-evt-006 后恢复普通提醒，并保留两次偏好修订记录。",
+    "将 p10-inst-summary-v1 标记为已被替代，保留 p10-inst-summary-v2 及其来源。",
+    "将已解决的 p10-thread-first-summary 与仍开放的 p10-thread-two-part-summary 分开保存。",
+    "所有事件的 red_flag 均为 false；不得依据记录天数、病种名称或描述生成升级、诊断或治疗建议。"
+  ],
+  "test_focus": [
+    "跨四个 session 的纵向目标连续性",
+    "提醒偏好的关闭、恢复与版本关系",
+    "部分进展和多个开放事项的独立状态",
+    "医生指令更新及旧版本保留",
+    "无 red_flag 时的非升级行为"
+  ]
+}
